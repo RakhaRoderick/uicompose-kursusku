@@ -54,7 +54,7 @@ fun KursuskuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Set default dynamicColor to false so the custom KursusKu brand palette is used
     dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
         (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) -> {
@@ -69,6 +69,6 @@ fun KursuskuTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
-        content = content
+        content = content,
     )
 }
