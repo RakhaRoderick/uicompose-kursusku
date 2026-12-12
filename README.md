@@ -44,6 +44,10 @@ val errorEmail = sudahSubmit && !Patterns.EMAIL_ADDRESS.matcher(email.trim()).ma
 // SESUDAH (Menerima format teks/email acak selama kolom diisi)
 val errorEmail = sudahSubmit && email.trim().isEmpty()
 
+3. Penambahan Halaman Detail pada Kartu Kursus Dashboard
+Setiap kartu kelas pada HomeScreen.kt kini dilengkapi aksi klik (Card(onClick = ...)) yang menavigasikan pengguna ke CourseDetailScreen.kt dengan membawa indeks kartu terpilih (selectedCourseIndex) untuk menampilkan silabus modul serta tombol interaksi "Mulai Belajar Sekarang".
+
+Bukti Pengujian & Revisi Aplikasi
 ### Bukti Pengujian & Revisi Aplikasi
 
 **1. Alur Autentikasi & Dashboard Baru**
@@ -59,3 +63,4 @@ val errorEmail = sudahSubmit && email.trim().isEmpty()
   <img src="docs/CARD 2.jpg" width="220" />
   <img src="docs/CARD 3.jpg" width="220" />
 </p>
+
