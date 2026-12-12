@@ -25,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -35,44 +34,17 @@ import androidx.compose.ui.unit.sp
 import com.rakha.kursusku.ui.theme.KursuskuTheme
 
 /**
- * Data class penampung informasi modul kursus pada [HomeScreen].
- */
-data class CourseItem(
-    val title: String,
-    val description: String,
-    val modules: String,
-    val status: String = "Tersedia",
-)
-
-/**
  * Composable halaman ketiga [HomeScreen].
- * Menampilkan beranda utama kursus dengan sapaan pengguna dinamis, daftar kartu kursus, dan opsi keluar akun.
+ * Menampilkan beranda utama kursus dengan sapaan pengguna dinamis, daftar kartu kursus interaktif
+ * yang dapat diklik menuju [CourseDetailScreen], dan opsi keluar akun.
  */
 @Composable
 fun HomeScreen(
     userName: String,
+    courses: List<CourseItem> = defaultCourses,
+    onCourseClick: (Int) -> Unit = {},
     onLogout: () -> Unit,
 ) {
-    val courses = remember {
-        listOf(
-            CourseItem(
-                title = "Android Jetpack Compose",
-                description = "Membangun UI modern Android dengan pendekatan deklaratif yang efisien.",
-                modules = "12 Modul",
-            ),
-            CourseItem(
-                title = "Kotlin Fundamental",
-                description = "Kuasai sintaks dasar, OOP, dan Coroutine di Kotlin secara mendalam.",
-                modules = "8 Modul",
-            ),
-            CourseItem(
-                title = "Arsitektur MVVM & UDF",
-                description = "Pola arsitektur aplikasi Android standar industri untuk kode yang bersih.",
-                modules = "10 Modul",
-            ),
-        )
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -97,7 +69,7 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = "Pilih kelas kursus untuk melanjutkan belajar hari ini",
+                text = "Pilih kartu kelas kursus untuk melihat silabus & mulai belajar",
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                 fontSize = 14.sp,
             )
@@ -105,9 +77,10 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(2.dp))
 
-        // Daftar Kartu Kursus
-        courses.forEach { course ->
+        // Daftar Kartu Kursus Interaktif
+        courses.forEachIndexed { index, course ->
             Card(
+                onClick = { onCourseClick(index) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
@@ -170,12 +143,24 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                     )
 
-                    Text(
-                        text = "📚 ${course.modules}",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "📚 ${course.modules} · ${course.level}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = "Lihat Detail →",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
                 }
             }
         }

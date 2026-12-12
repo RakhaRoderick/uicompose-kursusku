@@ -1,7 +1,6 @@
 package com.rakha.kursusku
 
 import android.content.res.Configuration
-import android.util.Patterns
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -84,7 +83,7 @@ sealed class RegistrationUiState {
 /**
  * Composable halaman kedua [RegistrationScreen].
  * Memperagakan penerapan State Management kelas industri menggunakan [RegistrationUiState],
- * validasi formulir 5 field, serta pendaftaran akun terdaftar baru.
+ * validasi formulir dengan input email/username bebas, serta pendaftaran akun baru.
  */
 @Composable
 fun RegistrationScreen(
@@ -127,15 +126,16 @@ fun RegistrationScreen(
         }
     }
 
+    // Validasi formulir: format email tidak dibatasi regex (menerima karakter acak/bebas asal tidak kosong)
     val errorNama = sudahSubmit && nama.trim().isEmpty()
-    val errorEmail = sudahSubmit && !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+    val errorEmail = sudahSubmit && email.trim().isEmpty()
     val errorWa = sudahSubmit && (wa.trim().filter { it.isDigit() }.length < 10)
     val errorPassword = sudahSubmit && (password.length < 8)
     val errorKonfirmasi = sudahSubmit && (konfirmasiPassword != password)
     val errorPersetujuan = sudahSubmit && !setuju
 
     val formValid = (nama.trim().isNotEmpty() &&
-            Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() &&
+            email.trim().isNotEmpty() &&
             wa.trim().filter { it.isDigit() }.length >= 10 &&
             password.length >= 8 &&
             konfirmasiPassword == password &&
@@ -215,8 +215,8 @@ fun RegistrationScreen(
                         if (uiState !is RegistrationUiState.Idle) uiState = RegistrationUiState.Idle
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Email") },
-                    placeholder = { Text("contoh@email.com") },
+                    label = { Text("Email / Username") },
+                    placeholder = { Text("Bebas (contoh: rakha123 atau nama@email.com)") },
                     leadingIcon = {
                         Icon(
                             Icons.Filled.Email,
@@ -228,7 +228,7 @@ fun RegistrationScreen(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     isError = errorEmail,
-                    supportingText = { if (errorEmail) Text("Masukkan alamat email yang valid") },
+                    supportingText = { if (errorEmail) Text("Email atau username wajib diisi") },
                 )
 
                 OutlinedTextField(

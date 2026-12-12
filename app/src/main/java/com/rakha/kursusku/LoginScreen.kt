@@ -1,7 +1,6 @@
 package com.rakha.kursusku
 
 import android.content.res.Configuration
-import android.util.Patterns
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,8 +48,8 @@ import com.rakha.kursusku.ui.theme.KursuskuTheme
 
 /**
  * Composable halaman pertama [LoginScreen].
- * Menampilkan formulir masuk akun dengan validasi format email, deteksi typo domain Gmail,
- * serta verifikasi kredensial terhadap akun terdaftar.
+ * Menampilkan formulir masuk akun dengan penerimaan format email/username bebas (non-empty)
+ * serta verifikasi kredensial terhadap akun terdaftar di memori.
  */
 @Composable
 fun LoginScreen(
@@ -68,19 +67,12 @@ fun LoginScreen(
 
     val isDark = isSystemInDarkTheme()
 
-    // Daftar typo domain Gmail umum yang sering tidak disengaja oleh pengguna
-    val gmailTypos = listOf("@gamil.com", "@gmial.com", "@gmaill.com", "@gmail.co", "@gmail.con", "@gmail.cm", "@gnail.com")
-    val emailTrimmed = email.trim().lowercase()
-    val isGmailTypo = gmailTypos.any { emailTrimmed.endsWith(it) }
-    val isEmailFormatInvalid = emailTrimmed.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(emailTrimmed).matches()
-
-    val errorEmail = sudahSubmit && (isEmailFormatInvalid || isGmailTypo)
+    // Validasi bebas: menerima format teks/email apa pun selama tidak kosong
+    val emailTrimmed = email.trim()
+    val errorEmail = sudahSubmit && emailTrimmed.isEmpty()
     val errorPassword = sudahSubmit && (password.length < 8)
 
-    val formValid = (emailTrimmed.isNotEmpty() &&
-            Patterns.EMAIL_ADDRESS.matcher(emailTrimmed).matches() &&
-            !isGmailTypo &&
-            password.length >= 8)
+    val formValid = emailTrimmed.isNotEmpty() && password.length >= 8
 
     Column(
         modifier = Modifier
@@ -129,7 +121,7 @@ fun LoginScreen(
                     .padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // Input Email
+                // Input Email / Username Bebas
                 OutlinedTextField(
                     value = email,
                     onValueChange = {
@@ -137,8 +129,8 @@ fun LoginScreen(
                         loginErrorMessage = ""
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Email") },
-                    placeholder = { Text("contoh@email.com") },
+                    label = { Text("Email / Username") },
+                    placeholder = { Text("Masukkan email atau username") },
                     leadingIcon = {
                         Icon(
                             Icons.Filled.Email,
@@ -151,10 +143,8 @@ fun LoginScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     isError = errorEmail,
                     supportingText = {
-                        if (sudahSubmit && isGmailTypo) {
-                            Text("Typo terdeteksi! Gunakan domain @gmail.com")
-                        } else if (sudahSubmit && isEmailFormatInvalid) {
-                            Text("Masukkan alamat email yang valid")
+                        if (errorEmail) {
+                            Text("Email atau username wajib diisi")
                         }
                     },
                 )
@@ -196,18 +186,16 @@ fun LoginScreen(
                 Button(
                     onClick = {
                         sudahSubmit = true
-                        if (isGmailTypo) {
-                            loginErrorMessage = "Typo terdeteksi! Gunakan domain @gmail.com"
-                        } else if (!formValid) {
-                            loginErrorMessage = "Mohon lengkapi email dan kata sandi dengan benar."
-                        } else if (!email.trim().equals(registeredEmail.trim(), ignoreCase = true) || password != registeredPassword) {
-                            loginErrorMessage = "Email atau kata sandi salah / belum terdaftar."
+                        if (!formValid) {
+                            loginErrorMessage = "Mohon isi email/username dan kata sandi (minimal 8 karakter)."
+                        } else if (!emailTrimmed.equals(registeredEmail.trim(), ignoreCase = true) || password != registeredPassword) {
+                            loginErrorMessage = "Akun belum terdaftar atau kata sandi salah."
                         } else {
                             loginErrorMessage = ""
-                            val username = if (email.trim().equals(registeredEmail.trim(), ignoreCase = true) && loggedInUser.isNotBlank()) {
+                            val username = if (loggedInUser.isNotBlank()) {
                                 loggedInUser
                             } else {
-                                email.trim().substringBefore("@").ifBlank { "Pengguna" }
+                                emailTrimmed.substringBefore("@").ifBlank { "Pengguna" }
                             }
                             onLoginSuccess(username)
                         }
@@ -267,7 +255,7 @@ fun LoginScreen(
 fun LoginScreenPreviewLight() {
     KursuskuTheme(darkTheme = false) {
         LoginScreen(
-            registeredEmail = "rakhadwi@gmail.com",
+            registeredEmail = "rakha123",
             registeredPassword = "12345678",
             loggedInUser = "Rakha",
             onNavigateToRegister = {},
@@ -284,7 +272,7 @@ fun LoginScreenPreviewLight() {
 fun LoginScreenPreviewDark() {
     KursuskuTheme(darkTheme = true) {
         LoginScreen(
-            registeredEmail = "rakhadwi@gmail.com",
+            registeredEmail = "rakha123",
             registeredPassword = "12345678",
             loggedInUser = "Rakha",
             onNavigateToRegister = {},

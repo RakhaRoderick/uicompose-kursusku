@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -23,7 +24,8 @@ import com.rakha.kursusku.ui.theme.KursuskuTheme
 enum class AppScreen {
     LOGIN,
     REGISTER,
-    HOME
+    HOME,
+    DETAIL
 }
 
 /**
@@ -47,18 +49,22 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * Root Composable function yang mengelola State-Based Navigation dan State Authentikasi aplikasi.
- * Menjaga state rute [currentScreen], pengguna aktif [loggedInUser], serta kredensial akun terdaftar
- * ([registeredEmail], [registeredPassword]) menggunakan [rememberSaveable].
+ * Root Composable function yang mengelola State-Based Navigation dan State Autentikasi aplikasi.
+ * Menjaga state rute [currentScreen], pengguna aktif [loggedInUser], kredensial akun terdaftar
+ * ([registeredEmail], [registeredPassword]), serta indeks kursus terpilih [selectedCourseIndex]
+ * menggunakan [rememberSaveable] agar bertahan saat perubahan konfigurasi layar.
  */
 @Composable
 fun KursuskuApp() {
     var currentScreen by rememberSaveable { mutableStateOf(AppScreen.LOGIN) }
     var loggedInUser by rememberSaveable { mutableStateOf("") }
 
-    // State Kredensial Akun Terdaftar (State-Based Auth)
+    // State Kredensial Akun Terdaftar (In-Memory Temporary State)
     var registeredEmail by rememberSaveable { mutableStateOf("") }
     var registeredPassword by rememberSaveable { mutableStateOf("12345678") }
+
+    // Indeks kursus yang dipilih pada Dashboard untuk ditampilkan di CourseDetailScreen
+    var selectedCourseIndex by rememberSaveable { mutableIntStateOf(0) }
 
     when (currentScreen) {
         AppScreen.LOGIN -> {
@@ -87,17 +93,29 @@ fun KursuskuApp() {
         AppScreen.HOME -> {
             HomeScreen(
                 userName = if (loggedInUser.isBlank()) "Pengguna" else loggedInUser,
+                courses = defaultCourses,
+                onCourseClick = { index ->
+                    selectedCourseIndex = index
+                    currentScreen = AppScreen.DETAIL
+                },
                 onLogout = {
                     loggedInUser = ""
                     currentScreen = AppScreen.LOGIN
                 },
             )
         }
+        AppScreen.DETAIL -> {
+            val selectedCourse = defaultCourses.getOrElse(selectedCourseIndex) { defaultCourses.first() }
+            CourseDetailScreen(
+                course = selectedCourse,
+                onBack = { currentScreen = AppScreen.HOME },
+            )
+        }
     }
 }
 
 /**
- * Fungsi Preview Mode Terang (Light Mode) untuk Interactive Preview aplikasi 3 Halaman.
+ * Fungsi Preview Mode Terang (Light Mode) untuk Interactive Preview aplikasi.
  */
 @Preview(showBackground = true, name = "Light Mode")
 @Composable
@@ -108,7 +126,7 @@ fun KursuskuAppPreviewLight() {
 }
 
 /**
- * Fungsi Preview Mode Gelap (Dark Mode) untuk Interactive Preview aplikasi 3 Halaman.
+ * Fungsi Preview Mode Gelap (Dark Mode) untuk Interactive Preview aplikasi.
  */
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Dark Mode")
 @Composable
