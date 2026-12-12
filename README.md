@@ -59,6 +59,22 @@ val errorEmail = sudahSubmit && email.trim().isEmpty()
    git commit -m "feat(ui): add clickable course cards and CourseDetailScreen"
 
    git add LoginScreen.kt RegistrationScreen.kt
+
+### Bukti Pengujian & Revisi Aplikasi
+
+**1. Alur Autentikasi & Dashboard Baru**
+<p float="left">
+  <img src="docs/Tampilan Update Format Akun Bebas.jpg" width="220" />
+  <img src="docs/Tampilan Update Login.jpg" width="220" />
+  <img src="docs/Tampilan Dashboard Update.jpg" width="220" />
+</p>
+
+**2. Halaman Detail Tiap Kartu Kursus**
+<p float="left">
+  <img src="docs/CARD 1.jpg" width="220" />
+  <img src="docs/CARD 2.jpg" width="220" />
+  <img src="docs/CARD 3.jpg" width="220" />
+</p>
    git commit -m "refactor(validation): allow arbitrary input on email field per lecturer review"
 
    git add README.md
